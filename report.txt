@@ -1,0 +1,52 @@
+Commands executed:
+
+# Step 1: Compilation (no linking)
+gcc -c main.c -o main.o
+gcc -c math_utils.c -o math_utils.o
+
+# Step 2: Linking
+gcc main.o math_utils.o -o square_prog
+
+# Step 3: Inspect with nm
+nm -C main.o > nm_main.o.txt
+nm -C math_utils.o > nm_math_utils.o.txt
+nm -C square_prog > nm_square_prog.txt
+
+# Step 4: Disassemble with objdump
+objdump -d -M intel main.o > objdump_main.o.txt
+objdump -d -M intel math_utils.o > objdump_math_utils.o.txt
+objdump -d -M intel square_prog  > objdump_square_prog.txt
+
+# Step 5: Analyze ELF headers and sections
+readelf -h main.o > readelf_hdr_main.o.txt
+readelf -h math_utils.o > readelf_hdr_math_utils.o.txt
+readelf -h square_prog > readelf_hdr_square_prog.txt
+
+readelf -S main.o > readelf_sec_main.o.txt
+readelf -S math_utils.o > readelf_sec_math_utils.o.txt
+readelf -S square_prog > readelf_sec_square_prog.txt
+
+Linkng process summary
+
+Compiler phase: converts each .c file into a .o object file.
+
+Each object has its own .text, .data, .bss, .rel.text and .symtab.
+
+Linker phase:
+
+Combines .text and .data sections.
+Resolves U (undefined) symbols using definitions from other objects or libraries.
+Removes relocation sections (since addresses are now fixed).
+Adds runtime linkage information (PLT/GOT for dynamic libraries).
+
+After linking:
+main.o’s U square is resolved by math_utils.o.
+The executable square_prog contains both main and square.
+Only printf remains dynamic (linked to libc at runtime).
+
+Conclusion
+
+This experiment demonstrates the modular compilation process in C:
+
+Preprocessing & compilation produce independent .o files containing code and relocation data. Linking resolves undefined symbols, merges sections, and produces an executable ELF file. Inspection tools (nm, objdump, readelf) reveal how function definitions, relocations, and section headers evolve across stages. The final executable contains all user-defined symbols (main, square), while library symbols like printf are dynamically linked at runtime.
+This workflow shows how C’s compilation pipeline transforms separate translation units into a single runnable program.
